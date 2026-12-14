@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """manifest-audit: quick static check of a decoded AndroidManifest.xml."""
 import json
+import os
 import sys
 import xml.etree.ElementTree as ET
 
@@ -40,6 +41,7 @@ def audit(path):
         findings.append(("LOW", "allowBackup enabled (default)"))
     if attr(app, "usesCleartextTraffic") == "true":
         findings.append(("MEDIUM", "usesCleartextTraffic=true"))
+    findings.extend(audit_network_config(path, app))
     for kind in COMPONENTS:
         for c in app.findall(kind):
             exported = attr(c, "exported")
@@ -67,6 +69,29 @@ def main():
     else:
         for sev, msg in findings:
             print(f"[{sev}] {msg}")
+
+
+def audit_network_config(manifest_path, app):
+    ref = attr(app, "networkSecurityConfig")
+    if not ref or not ref.startswith("@xml/"):
+        return []
+    base = os.path.dirname(manifest_path)
+    cfg = os.path.join(base, "res", "xml", ref[5:] + ".xml")
+    if not os.path.exists(cfg):
+        return [("LOW", f"networkSecurityConfig not found: {ref}")]
+    root = ET.parse(cfg).getroot()
+    findings = []
+    for el in root.iter():
+        if el.tag in ("base-config", "domain-config"):
+            if el.get("cleartextTrafficPermitted") == "true":
+                findings.append(("MEDIUM", f"Cleartext allowed in {el.tag}"))
+    for parent in root:
+        if parent.tag == "debug-overrides":
+            continue
+        for c in parent.iter("certificates"):
+            if c.get("src") == "user":
+                findings.append(("MEDIUM", f"User CAs trusted in {parent.tag}"))
+    return findings
 
 
 if __name__ == "__main__":

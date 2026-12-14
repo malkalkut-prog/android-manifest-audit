@@ -50,3 +50,22 @@ def test_exported_component_flagged_but_launcher_and_private_not():
 
 def test_allow_backup_false_not_flagged():
     assert not any("allowBackup" in m for _, m in run(MANIFEST))
+
+
+def test_network_security_config(tmp_path):
+    xml_dir = tmp_path / "res" / "xml"
+    xml_dir.mkdir(parents=True)
+    (xml_dir / "nsc.xml").write_text(
+        '<network-security-config>'
+        '<base-config cleartextTrafficPermitted="true">'
+        '<trust-anchors><certificates src="user"/></trust-anchors>'
+        '</base-config></network-security-config>'
+    )
+    manifest = tmp_path / "AndroidManifest.xml"
+    manifest.write_text(
+        '<manifest xmlns:android="http://schemas.android.com/apk/res/android">'
+        '<application android:networkSecurityConfig="@xml/nsc"/></manifest>'
+    )
+    messages = [m for _, m in audit(str(manifest))]
+    assert "Cleartext allowed in base-config" in messages
+    assert "User CAs trusted in base-config" in messages
