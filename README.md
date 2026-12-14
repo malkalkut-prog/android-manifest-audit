@@ -14,3 +14,8 @@ Use only on apps you own or are authorized to test.
 
 ## Tests
     python3 -m pytest -q
+
+## Checks
+- Sensitive permissions, debuggable, allowBackup, cleartext traffic
+- Exported components without permission
+- networkSecurityConfig: cleartext allowed, user CAs trusted
