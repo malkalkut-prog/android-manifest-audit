@@ -1,0 +1,3 @@
+*.apk
+out/
+__pycache__/
