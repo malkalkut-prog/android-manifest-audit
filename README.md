@@ -8,3 +8,6 @@ Small dependency-free script that flags risky settings in a decoded AndroidManif
 ## Notes
 This is a first-pass review aid. Findings are points to review, not confirmed vulnerabilities.
 Use only on apps you own or are authorized to test.
+
+## JSON output
+    python3 manifest_audit.py --json out/AndroidManifest.xml

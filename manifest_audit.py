@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """manifest-audit: quick static check of a decoded AndroidManifest.xml."""
+import json
 import sys
 import xml.etree.ElementTree as ET
 
@@ -52,11 +53,20 @@ def audit(path):
 
 
 def main():
-    if len(sys.argv) != 2:
-        sys.exit("usage: manifest_audit.py AndroidManifest.xml")
+    args = sys.argv[1:]
+    as_json = "--json" in args
+    args = [a for a in args if a != "--json"]
+    if len(args) != 1:
+        sys.exit("usage: manifest_audit.py [--json] AndroidManifest.xml")
     order = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
-    for sev, msg in sorted(audit(sys.argv[1]), key=lambda f: order[f[0]]):
-        print(f"[{sev}] {msg}")
+    findings = sorted(audit(args[0]), key=lambda f: order[f[0]])
+    if as_json:
+        print(json.dumps(
+            [{"severity": sev, "message": msg} for sev, msg in findings],
+            ensure_ascii=False, indent=2))
+    else:
+        for sev, msg in findings:
+            print(f"[{sev}] {msg}")
 
 
 if __name__ == "__main__":
