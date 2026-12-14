@@ -11,3 +11,6 @@ Use only on apps you own or are authorized to test.
 
 ## JSON output
     python3 manifest_audit.py --json out/AndroidManifest.xml
+
+## Tests
+    python3 -m pytest -q
