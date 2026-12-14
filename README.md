@@ -19,3 +19,5 @@ Use only on apps you own or are authorized to test.
 - Sensitive permissions, debuggable, allowBackup, cleartext traffic
 - Exported components without permission
 - networkSecurityConfig: cleartext allowed, user CAs trusted
+
+![tests](https://github.com/malkalkut-prog/android-manifest-audit/actions/workflows/tests.yml/badge.svg)
